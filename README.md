@@ -1,1 +1,1 @@
-# video-compress-bot
+#github.com/rahmannori/video-compress-bot/
