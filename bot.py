@@ -91,23 +91,35 @@ async def handle_video(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
 
 async def handle_document(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    doc = update.message.document
-    if not doc.mime_type or not doc.mime_type.startswith("video/"):
-        await update.message.reply_text("❌ فقط ویدیو قبول می‌کنم.")
-        return
-    await update.message.reply_text(
-        "📄 فایل دریافت شد. لطفاً به عنوان ویدیو بفرست (video) نه فایل معمولی."
-    )
-
 
 def main():
+    if not TOKEN:
+        raise RuntimeError("TOKEN is missing")
+
+    webhook_secret = os.environ.get("WEBHOOK_SECRET")
+    hostname = os.environ.get("RENDER_EXTERNAL_HOSTNAME")
+
+    if not webhook_secret or not hostname:
+        raise RuntimeError("Webhook configuration is missing")
+
     app = Application.builder().token(TOKEN).build()
+
     app.add_handler(CommandHandler("start", start))
     app.add_handler(CommandHandler("settings", settings))
     app.add_handler(MessageHandler(filters.VIDEO, handle_video))
-    app.add_handler(MessageHandler(filters.Document.MimeType("video/"), handle_document))
-    app.run_polling()
+    app.add_handler(
+        MessageHandler(filters.Document.MimeType("video/"), handle_document)
+    )
+
+    app.run_webhook(
+        listen="0.0.0.0",
+        port=int(os.environ.get("PORT", "10000")),
+        url_path=webhook_secret,
+        webhook_url=f"https://{hostname}/{webhook_secret}",
+        drop_pending_updates=True
+    )
 
 
 if __name__ == "__main__":
     main()
+
