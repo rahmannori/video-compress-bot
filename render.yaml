@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: video-compress-bot
+    runtime: docker
+    plan: free
+    envVars:
+      - key: TOKEN
+        sync: false
+      - key: MAX_MB
+        value: "200"
